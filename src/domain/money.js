@@ -1,0 +1,52 @@
+export class AmountParseError extends Error {
+  constructor(raw) {
+    super(`Unrecognized amount '${raw}'`);
+    this.name = 'AmountParseError';
+  }
+}
+
+// toFixed first so values like 10.005 (stored as 10.00499…) round the way people expect.
+export function toCents(amount) {
+  return Math.round(Number((amount * 100).toFixed(6)));
+}
+
+export function fromCents(cents) {
+  return cents / 100;
+}
+
+/**
+ * Parse a bank amount cell into signed integer cents.
+ * Returns null for a blank cell; throws AmountParseError for anything unparseable.
+ */
+export function parseAmount(raw, { decimalComma = false } = {}) {
+  if (raw === undefined || raw === null) return null;
+  let s = String(raw).trim();
+  if (s === '') return null;
+
+  let negative = false;
+  if (/^\(.*\)$/.test(s)) {
+    negative = true;
+    s = s.slice(1, -1);
+  }
+  s = s.replace(/[^\d.,+-]/g, '');
+
+  const signMatch = /^([+-]?)(.*)$/.exec(s);
+  if (signMatch[1] === '-') negative = !negative;
+  let body = signMatch[2];
+  if (!/^[\d.,]+$/.test(body)) throw new AmountParseError(raw);
+
+  if (decimalComma) {
+    if ((body.match(/,/g) || []).length > 1) throw new AmountParseError(raw);
+    body = body.replace(/\./g, '').replace(',', '.');
+  } else {
+    body = body.replace(/,/g, '');
+  }
+
+  const m = /^(\d*)(?:\.(\d{1,2}))?$/.exec(body);
+  if (!m || (m[1] === '' && m[2] === undefined)) throw new AmountParseError(raw);
+
+  const whole = Number(m[1] || '0');
+  const frac = Number((m[2] || '').padEnd(2, '0'));
+  const cents = whole * 100 + frac;
+  return negative ? -cents : cents;
+}
