@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Import – Finance dashboard</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <div class="page-head"><h1>Import from your bank</h1></div>
+    <div id="message" class="message"></div>
+
+    <section class="panel" id="step-file">
+      <h2>1. Choose a CSV file</h2>
+      <p class="muted">Download your transactions from your bank's website as CSV, then pick the file here. Nothing is saved until you confirm in step 3.</p>
+      <input id="file" type="file" accept=".csv,text/csv" aria-label="CSV file">
+    </section>
+
+    <section class="panel" id="step-map" hidden>
+      <h2>2. Match the columns</h2>
+      <div class="field" id="saved-wrap" hidden>
+        <label for="saved">Use a saved mapping</label>
+        <select id="saved"></select>
+      </div>
+      <p class="muted small">The first rows of your file:</p>
+      <div class="table-wrap" style="margin-bottom:16px"><table id="preview"></table></div>
+
+      <form id="map-form">
+        <label class="checkbox"><input type="checkbox" id="hasHeader" checked> The first row is column names</label>
+        <div class="form-row" style="margin-top:12px">
+          <div class="field"><label for="dateColumn">Date column</label><select id="dateColumn" class="col"></select></div>
+          <div class="field"><label for="dateFormat">Date format</label><select id="dateFormat"></select></div>
+          <div class="field wide"><label for="descriptionColumn">Description column</label><select id="descriptionColumn" class="col"></select></div>
+        </div>
+
+        <fieldset style="margin-top:16px">
+          <legend>How does your bank show amounts?</legend>
+          <label class="checkbox"><input type="radio" name="amountMode" value="signed" checked> One amount column, with money out shown as negative</label>
+          <label class="checkbox"><input type="radio" name="amountMode" value="debitCredit"> Separate columns for money out (debit) and money in (credit)</label>
+        </fieldset>
+
+        <div class="form-row" id="signed-fields">
+          <div class="field"><label for="amountColumn">Amount column</label><select id="amountColumn" class="col"></select></div>
+          <label class="checkbox field" style="flex:2 1 260px"><input type="checkbox" id="invertSign"> My bank shows money out as positive</label>
+        </div>
+        <div class="form-row" id="dc-fields" hidden>
+          <div class="field"><label for="debitColumn">Money out (debit) column</label><select id="debitColumn" class="col"></select></div>
+          <div class="field"><label for="creditColumn">Money in (credit) column</label><select id="creditColumn" class="col"></select></div>
+        </div>
+
+        <label class="checkbox" style="margin-top:12px"><input type="checkbox" id="decimalComma"> Amounts use a decimal comma (1.234,56)</label>
+
+        <div class="form-row" style="margin-top:12px">
+          <div class="field wide"><label for="saveAs">Save this mapping as (optional)</label><input id="saveAs" type="text" maxlength="50" placeholder="For example: My bank"></div>
+        </div>
+        <div class="actions" style="margin-top:16px">
+          <button class="primary" type="submit">Review transactions</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" id="step-review" hidden>
+      <h2>3. Review and import</h2>
+      <p id="review-summary"></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Status</th><th>Date</th><th>Description</th><th>Category</th><th class="money">Amount</th></tr></thead>
+        <tbody id="review-rows"></tbody>
+      </table></div>
+      <div class="actions" style="margin-top:16px">
+        <button class="primary" id="commit" type="button">Import</button>
+        <button id="back" type="button">Change the column matching</button>
+      </div>
+    </section>
+
+    <section class="panel" id="step-done" hidden>
+      <h2>Import finished</h2>
+      <p id="done-summary"></p>
+      <div class="actions">
+        <a href="/">Go to the dashboard</a>
+        <a id="uncat-link" href="/transactions.html?categoryId=uncategorized">Sort uncategorized transactions</a>
+        <button id="again" type="button">Import another file</button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/js/import.js"></script>
+</body>
+</html>
