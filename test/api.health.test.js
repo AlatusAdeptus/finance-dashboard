@@ -18,6 +18,14 @@ test('heartbeat calls beat', async () => {
   assert.equal(n, 1);
 });
 
+test('health check also counts as a beat, so a window opening right now gets time to load', async () => {
+  const { store } = await makeApp();
+  let n = 0;
+  const app = createApp({ store, autoExit: { beat: () => { n++; } } });
+  await request(app).get('/api/health').expect(200);
+  assert.equal(n, 1);
+});
+
 test('heartbeat without auto-exit is harmless', async () => {
   const { app } = await makeApp();
   await request(app).post('/api/heartbeat').expect(204);

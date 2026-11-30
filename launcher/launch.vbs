@@ -4,13 +4,17 @@
 '   /dry prints messages instead of showing message boxes, and prints the window command instead of opening it.
 Option Explicit
 
-Const APP_URL = "http://127.0.0.1:3000/"
 Const TITLE = "Finance dashboard"
 Const START_TIMEOUT_MS = 10000
 
-Dim fso, sh, root, dryRun, i
+Dim fso, sh, root, dryRun, i, port, APP_URL
 Set fso = CreateObject("Scripting.FileSystemObject")
 Set sh = CreateObject("WScript.Shell")
+
+' Use the same port the server will use: PORT from the environment, otherwise 3000.
+port = sh.ExpandEnvironmentStrings("%PORT%")
+If port = "%PORT%" Or Not IsNumeric(port) Then port = "3000"
+APP_URL = "http://127.0.0.1:" & port & "/"
 root = fso.GetParentFolderName(fso.GetParentFolderName(WScript.ScriptFullName))
 dryRun = False
 For i = 0 To WScript.Arguments.Count - 1
@@ -85,24 +89,62 @@ Sub StartServer()
     WScript.Quit 1
   End If
   If Not fso.FolderExists(root & "\logs") Then fso.CreateFolder root & "\logs"
+  ' Remove the previous log so an old error can't be mistaken for this start's result.
+  On Error Resume Next
+  If fso.FileExists(LogPath()) Then fso.DeleteFile LogPath(), True
+  Err.Clear
+  On Error GoTo 0
   sh.CurrentDirectory = root
   sh.Run "cmd /c ""set AUTO_EXIT=1&& node server.js > ""logs\server.log"" 2>&1""", 0, False
 
-  Dim waited, state, logText
-  waited = 0
+  ' Measure real time: each Health() call can itself take ~2s while nothing is listening.
+  Dim started, state, logText
+  started = Timer
   Do
     WScript.Sleep 250
-    waited = waited + 250
     state = Health()
     If state = "ours" Then Exit Sub
     logText = ReadLog()
     If InStr(logText, "Cannot start") > 0 Or InStr(logText, "Error") > 0 Then Exit Do
-  Loop While waited < START_TIMEOUT_MS
+  Loop While ElapsedMs(started) < START_TIMEOUT_MS
 
   WScript.Sleep 300
-  Tell "The finance dashboard couldn't start:" & vbLf & vbLf & LastLines(ReadLog(), 5)
+  logText = ReadLog()
+  If Trim(logText) = "" Then logText = "It didn't respond within " & (START_TIMEOUT_MS / 1000) & " seconds."
+  Tell "The finance dashboard couldn't start:" & vbLf & vbLf & ErrorExcerpt(logText)
   WScript.Quit 1
 End Sub
+
+Function ElapsedMs(started)
+  Dim secs
+  secs = Timer - started
+  If secs < 0 Then secs = secs + 86400 ' Timer wraps at midnight
+  ElapsedMs = secs * 1000
+End Function
+
+' The useful part of the log: from the first "Cannot start" or "Error" line (two lines),
+' otherwise the last few lines.
+Function ErrorExcerpt(text)
+  Dim lines, j, k, line, kept, n
+  lines = Split(Replace(text, vbCr, ""), vbLf)
+  For j = 0 To UBound(lines)
+    If InStr(lines(j), "Cannot start") > 0 Or InStr(lines(j), "Error") > 0 Then
+      kept = ""
+      n = 0
+      For k = j To UBound(lines)
+        line = Trim(lines(k))
+        If line <> "" Then
+          If kept = "" Then kept = line Else kept = kept & vbLf & line
+          n = n + 1
+          If n >= 2 Then Exit For
+        End If
+      Next
+      ErrorExcerpt = kept
+      Exit Function
+    End If
+  Next
+  ErrorExcerpt = LastLines(text, 5)
+End Function
 
 Sub OpenWindow()
   Dim candidates, c, edge
@@ -126,7 +168,7 @@ End Sub
 
 Select Case Health()
   Case "other"
-    Tell "Port 3000 is being used by another program, so the finance dashboard can't start. Close that program and try again."
+    Tell "Port " & port & " is being used by another program, so the finance dashboard can't start. Close that program and try again."
     WScript.Quit 1
   Case "none"
     StartServer

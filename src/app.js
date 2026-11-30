@@ -23,7 +23,12 @@ export function createApp({ store, autoExit }) {
   });
   app.use(express.json({ limit: '10mb' }));
 
-  app.get('/api/health', (req, res) => res.json({ app: 'finance-dashboard' }));
+  // The launcher checks health right before opening a window, so count it as a beat:
+  // that gives the new window a full idle period to load and start beating itself.
+  app.get('/api/health', (req, res) => {
+    autoExit?.beat();
+    res.json({ app: 'finance-dashboard' });
+  });
   app.post('/api/heartbeat', (req, res) => {
     autoExit?.beat();
     res.status(204).end();

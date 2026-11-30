@@ -21,7 +21,11 @@ try {
     })
     : undefined;
   const app = createApp({ store, autoExit });
-  app.listen(port, '127.0.0.1', () => {
+  app.listen(port, '127.0.0.1', (err) => {
+    if (err) {
+      console.error(`Cannot start: port ${port} is not available (${err.code ?? err.message}).`);
+      process.exit(1);
+    }
     console.log(`Finance dashboard running at http://127.0.0.1:${port}`);
     console.log(`Data folder: ${dataDir}`);
   });
