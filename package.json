@@ -1,0 +1,23 @@
+{
+  "name": "finance-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local personal finance dashboard",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  },
+  "dependencies": {
+    "chart.js": "^4.6.2",
+    "csv-parse": "^7.0.3",
+    "express": "^5.3.0"
+  }
+}
