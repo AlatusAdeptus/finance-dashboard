@@ -35,4 +35,32 @@ export function confirmAction(message) {
   return window.confirm(message);
 }
 
+// Tell the server this window is open. When started from the desktop icon, the server
+// stops itself once no window has checked in for a while.
+const HEARTBEAT_MS = 20000;
+const STOPPED_TEXT = 'The app has stopped. Close this window and double-click the icon to reopen it.';
+let failures = 0;
+let banner = null;
+
+async function heartbeat() {
+  try {
+    const res = await fetch('/api/heartbeat', { method: 'POST' });
+    if (!res.ok) throw new Error(String(res.status));
+    failures = 0;
+    banner?.remove();
+    banner = null;
+  } catch {
+    failures++;
+    if (failures >= 2 && !banner) {
+      banner = el('div', { class: 'message error', role: 'alert', text: STOPPED_TEXT });
+      document.querySelector('main')?.prepend(banner);
+    }
+  }
+}
+
 renderNav();
+heartbeat();
+setInterval(heartbeat, HEARTBEAT_MS);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') heartbeat();
+});
