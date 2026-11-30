@@ -8,6 +8,7 @@ import budgetsRouter from './routes/budgets.js';
 import rulesRouter from './routes/rules.js';
 import settingsRouter from './routes/settings.js';
 import importRouter from './routes/import.js';
+import dashboardRouter from './routes/dashboard.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -22,6 +23,7 @@ export function createApp({ store }) {
   app.use('/api/rules', rulesRouter(store));
   app.use('/api/settings', settingsRouter(store));
   app.use('/api/import', importRouter(store));
+  app.use('/api/dashboard', dashboardRouter(store));
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
   app.use('/vendor/chart.js', express.static(path.join(root, 'node_modules', 'chart.js', 'dist')));

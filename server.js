@@ -1,0 +1,26 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createStore, ensureDataFiles, DataFileError } from './src/store/jsonStore.js';
+import { createApp } from './src/app.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const dataDir = path.resolve(process.env.DATA_DIR || path.join(here, 'data'));
+const port = Number(process.env.PORT) || 3000;
+
+try {
+  await ensureDataFiles(dataDir);
+  const store = createStore(dataDir);
+  await store.checkAll();
+  const app = createApp({ store });
+  app.listen(port, '127.0.0.1', () => {
+    console.log(`Finance dashboard running at http://127.0.0.1:${port}`);
+    console.log(`Data folder: ${dataDir}`);
+  });
+} catch (err) {
+  if (err instanceof DataFileError) {
+    console.error(`Cannot start: ${err.message}`);
+    console.error(`Fix or remove the file in ${dataDir} and try again.`);
+    process.exit(1);
+  }
+  throw err;
+}
