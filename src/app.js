@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { DataFileError } from './store/jsonStore.js';
 import transactionsRouter from './routes/transactions.js';
 import categoriesRouter from './routes/categories.js';
+import budgetsRouter from './routes/budgets.js';
+import rulesRouter from './routes/rules.js';
+import settingsRouter from './routes/settings.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -14,6 +17,9 @@ export function createApp({ store }) {
 
   app.use('/api/transactions', transactionsRouter(store));
   app.use('/api/categories', categoriesRouter(store));
+  app.use('/api/budgets', budgetsRouter(store));
+  app.use('/api/rules', rulesRouter(store));
+  app.use('/api/settings', settingsRouter(store));
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
   app.use('/vendor/chart.js', express.static(path.join(root, 'node_modules', 'chart.js', 'dist')));
