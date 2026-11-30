@@ -13,7 +13,7 @@ import dashboardRouter from './routes/dashboard.js';
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-export function createApp({ store }) {
+export function createApp({ store, autoExit }) {
   const app = express();
   app.disable('x-powered-by');
   // Only answer requests addressed to this machine, so a web page using DNS rebinding can't read the data.
@@ -22,6 +22,12 @@ export function createApp({ store }) {
     res.status(403).json({ error: 'This app only answers requests to localhost' });
   });
   app.use(express.json({ limit: '10mb' }));
+
+  app.get('/api/health', (req, res) => res.json({ app: 'finance-dashboard' }));
+  app.post('/api/heartbeat', (req, res) => {
+    autoExit?.beat();
+    res.status(204).end();
+  });
 
   app.use('/api/transactions', transactionsRouter(store));
   app.use('/api/categories', categoriesRouter(store));
