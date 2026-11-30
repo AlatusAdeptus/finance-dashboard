@@ -15,6 +15,25 @@ npm start
 
 Then open <http://127.0.0.1:3000>. The app only listens on your own machine. Set `PORT` to use a different port.
 
+## Desktop icon (Windows)
+
+Set it up once:
+
+```
+npm run install-shortcut
+```
+
+This puts a **Finance dashboard** icon on your Desktop and in the Start menu. Double-click it to open the dashboard in its own window, with no terminal needed.
+
+- If the app isn't running, the icon starts it in the background, which takes a few seconds the first time.
+- Closing the window stops the app about 2½ minutes later. If you reopen it before then, it simply carries on.
+- If the app can't start, for example because a data file is broken, a message box tells you why. The full log is in `logs/server.log`.
+- If your PC sleeps while a window is open, the app may stop. The window then shows a message asking you to close it and double-click the icon again.
+- The window is Microsoft Edge in app mode. If Edge isn't installed, your default browser opens instead.
+- If you move the project folder, run `npm run install-shortcut` again. To remove the icons, run `npm run remove-shortcut`.
+
+`npm start` still works as before. A server started that way never stops on its own.
+
 ## Using it
 
 - **Dashboard:** money in, money out and what's left over for the month, where the money went, budget progress, and your latest transactions. Use the arrows to switch months.

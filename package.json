@@ -8,7 +8,9 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test",
-    "make-icon": "node scripts/make-icon.js"
+    "make-icon": "node scripts/make-icon.js",
+    "install-shortcut": "node scripts/shortcut.js install",
+    "remove-shortcut": "node scripts/shortcut.js remove"
   },
   "engines": {
     "node": ">=20"
