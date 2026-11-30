@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Budgets – Finance dashboard</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <div class="page-head"><h1>Monthly budgets</h1></div>
+    <section class="panel">
+      <p class="muted">Set how much you want to spend each month in a category. Leave a box empty for no budget. The same limits apply to every month.</p>
+      <div id="message" class="message"></div>
+      <form id="budget-form">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Category</th><th class="money">Monthly limit</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="actions" style="margin-top:16px">
+          <button class="primary" type="submit">Save budgets</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <script type="module" src="/js/budgets.js"></script>
+</body>
+</html>

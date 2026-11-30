@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Categories – Finance dashboard</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <div class="page-head"><h1>Categories</h1></div>
+
+    <section class="panel">
+      <h2>Add a category</h2>
+      <div id="add-message" class="message"></div>
+      <form id="add-form" class="form-row">
+        <div class="field wide">
+          <label for="new-name">Name</label>
+          <input id="new-name" type="text" maxlength="50" required>
+        </div>
+        <div class="field">
+          <label for="new-type">Used for</label>
+          <select id="new-type">
+            <option value="expense">Money out</option>
+            <option value="income">Money in</option>
+          </select>
+        </div>
+        <button class="primary" type="submit">Add category</button>
+      </form>
+    </section>
+
+    <div id="list-message" class="message"></div>
+    <div class="columns">
+      <section class="panel">
+        <h2>Money out</h2>
+        <ul id="expense-list" class="list"></ul>
+      </section>
+      <section class="panel">
+        <h2>Money in</h2>
+        <ul id="income-list" class="list"></ul>
+        <p class="muted small" style="margin-top:16px">
+          <strong>Uncategorized</strong> is built in. Imported transactions that match no rule land there, for either money in or out.
+        </p>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/js/categories.js"></script>
+</body>
+</html>

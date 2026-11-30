@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings – Finance dashboard</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <div class="page-head"><h1>Settings</h1></div>
+
+    <section class="panel">
+      <h2>Currency</h2>
+      <div id="currency-message" class="message"></div>
+      <form id="currency-form" class="form-row">
+        <div class="field" style="flex:0 1 160px">
+          <label for="currency">Symbol shown before amounts</label>
+          <input id="currency" type="text" maxlength="5" required>
+        </div>
+        <button class="primary" type="submit">Save symbol</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Categorization rules</h2>
+      <p class="muted">When a description contains the rule text, imports go to that category. The first matching rule wins.</p>
+      <div id="rules-message" class="message"></div>
+      <ul id="rules" class="list"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Saved import mappings</h2>
+      <div id="mappings-message" class="message"></div>
+      <ul id="mappings" class="list"></ul>
+    </section>
+  </main>
+  <script type="module" src="/js/settings.js"></script>
+</body>
+</html>
