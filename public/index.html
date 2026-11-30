@@ -1,1 +1,78 @@
-<!doctype html><title>Finance</title>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finance dashboard</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    .month-head { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: end; margin-bottom: 24px; }
+    .month-switch { display: flex; align-items: center; gap: 8px; }
+    .month-switch h1 { margin: 0; min-width: 9ch; }
+    .net { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px; padding: 18px 0 4px; border-top: 1px solid var(--line); }
+    .net-figure { font-size: clamp(2.6rem, 7vw, 4.2rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .net-figure.in { color: var(--in); }
+    .net-figure.out { color: var(--out); }
+    .net-label { color: var(--ink-soft); }
+    .flows { display: flex; gap: 28px; margin-left: auto; }
+    .flow { display: flex; flex-direction: column; }
+    .flow .money { font-size: 1.3rem; font-weight: 600; text-align: left; }
+    .split { grid-column: 1 / -1; display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--line); }
+    .split .in { background: var(--in); }
+    .split .out { background: var(--out); }
+    .dash-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+    .dash-grid > .panel { margin-bottom: 0; }
+    .chart-box { position: relative; height: 280px; }
+    .empty { color: var(--ink-soft); padding: 24px 0; }
+    @media (max-width: 760px) {
+      .dash-grid { grid-template-columns: 1fr; }
+      .flows { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <nav id="nav"></nav>
+  <main>
+    <header class="month-head">
+      <div class="month-switch">
+        <button id="prev" type="button" aria-label="Previous month">◀</button>
+        <h1 id="month-title">This month</h1>
+        <button id="next" type="button" aria-label="Next month">▶</button>
+      </div>
+      <a id="month-link" class="small" href="/transactions.html">See all transactions</a>
+      <div class="net">
+        <div>
+          <div id="net" class="net-figure">–</div>
+          <div id="net-label" class="net-label">left over</div>
+        </div>
+        <div class="flows">
+          <div class="flow"><span class="net-label">Money in</span><span id="total-in" class="money in">–</span></div>
+          <div class="flow"><span class="net-label">Money out</span><span id="total-out" class="money out">–</span></div>
+        </div>
+      </div>
+      <div class="split" id="split" aria-hidden="true"></div>
+    </header>
+
+    <div id="message" class="message"></div>
+    <div id="uncategorized"></div>
+
+    <div class="dash-grid">
+      <section class="panel">
+        <h2>Where the money went</h2>
+        <div id="chart-wrap"></div>
+      </section>
+      <section class="panel">
+        <h2>Budgets</h2>
+        <div id="budgets"></div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:20px">
+      <h2>Latest transactions</h2>
+      <div id="recent"></div>
+    </section>
+  </main>
+  <script src="/vendor/chart.js/chart.umd.min.js"></script>
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>
