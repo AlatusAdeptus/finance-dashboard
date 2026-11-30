@@ -15,6 +15,19 @@ test('parseAmount strips currency symbols and thousands separators', () => {
   assert.equal(parseAmount('EUR 3.5'), 350);
 });
 
+test('parseAmount reads CR/DR suffixes and a trailing minus', () => {
+  assert.equal(parseAmount('12.50 DR'), -1250);
+  assert.equal(parseAmount('12.50 CR'), 1250);
+  assert.equal(parseAmount('12.50dr'), -1250);
+  assert.equal(parseAmount('45.20-'), -4520);
+});
+
+test('parseAmount rejects stray letters instead of dropping them', () => {
+  assert.throws(() => parseAmount('1e3'), AmountParseError);
+  assert.throws(() => parseAmount('12 apples'), AmountParseError);
+  assert.throws(() => parseAmount('DR'), AmountParseError);
+});
+
 test('parseAmount treats parentheses as negative', () => {
   assert.equal(parseAmount('(12.00)'), -1200);
 });

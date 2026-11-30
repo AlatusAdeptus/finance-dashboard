@@ -24,11 +24,22 @@ export function parseAmount(raw, { decimalComma = false } = {}) {
   if (s === '') return null;
 
   let negative = false;
+  // Debit/credit markers some banks append: "12.50 DR", "12.50 CR".
+  const marker = /(?<=[\d)])\s*(CR|DR)$/i.exec(s);
+  if (marker) {
+    if (marker[1].toUpperCase() === 'DR') negative = true;
+    s = s.slice(0, marker.index);
+  }
   if (/^\(.*\)$/.test(s)) {
-    negative = true;
+    negative = !negative;
     s = s.slice(1, -1);
   }
-  s = s.replace(/[^\d.,+-]/g, '');
+  // Only currency symbols, ISO currency codes and spaces are dropped; any other letter is an error.
+  s = s.replace(/\p{Sc}/gu, '').replace(/^[A-Z]{3}(?=[\s\d.,+(-])|(?<=[\d\s])[A-Z]{3}$/, '').replace(/\s+/g, '');
+  if (s.endsWith('-') && s.length > 1 && !s.startsWith('-')) {
+    negative = !negative;
+    s = s.slice(0, -1);
+  }
 
   const signMatch = /^([+-]?)(.*)$/.exec(s);
   if (signMatch[1] === '-') negative = !negative;

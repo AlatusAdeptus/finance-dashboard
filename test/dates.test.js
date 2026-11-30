@@ -21,6 +21,13 @@ test('parseDate rejects impossible dates', () => {
   assert.equal(parseDate('2026-00-10', 'YYYY-MM-DD'), null);
 });
 
+test('parseDate ignores a trailing time', () => {
+  assert.equal(parseDate('2026-01-31 10:22:33', 'YYYY-MM-DD'), '2026-01-31');
+  assert.equal(parseDate('2026-01-31T10:22:33Z', 'YYYY-MM-DD'), '2026-01-31');
+  assert.equal(parseDate('31/12/2026 10:22', 'DD/MM/YYYY'), '2026-12-31');
+  assert.equal(parseDate('31/12/2026x', 'DD/MM/YYYY'), null);
+});
+
 test('parseDate rejects text in the wrong format', () => {
   assert.equal(parseDate('2026-12-01', 'DD/MM/YYYY'), null);
   assert.equal(parseDate('', 'YYYY-MM-DD'), null);

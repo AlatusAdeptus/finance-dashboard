@@ -25,11 +25,10 @@ function parseWithMapping(csvText, mapping) {
   return parseRecords(records, mapping);
 }
 
-function classify(rows, transactions, rules) {
+function classify(rows, transactions, rules, categories) {
   return markDuplicates(rows, transactions).map((row) => {
     if (row.status === 'error') return row;
-    const { hash, ...rest } = row;
-    return { ...rest, hash, categoryId: matchRule(row.description, rules) ?? UNCATEGORIZED };
+    return { ...row, categoryId: matchRule(row.description, rules, row.type, categories) ?? UNCATEGORIZED };
   });
 }
 
@@ -49,7 +48,7 @@ export default function importRouter(store) {
 
   router.post('/parse', async (req, res) => {
     const parsed = parseWithMapping(req.body?.csvText, req.body?.mapping);
-    const rows = classify(parsed, await store.read('transactions'), await store.read('rules'))
+    const rows = classify(parsed, await store.read('transactions'), await store.read('rules'), await store.read('categories'))
       .map(({ hash: _h, ...row }) => row);
     res.json({ rows, counts: countStatuses(rows) });
   });
@@ -59,8 +58,8 @@ export default function importRouter(store) {
     const saveAs = typeof req.body?.saveMappingAs === 'string' ? req.body.saveMappingAs.trim() : '';
     const parsed = parseWithMapping(csvText, mapping);
     let counts;
-    await store.update(['transactions', 'rules', 'settings'], (d) => {
-      const rows = classify(parsed, d.transactions, d.rules);
+    await store.update(['transactions', 'rules', 'categories', 'settings'], (d) => {
+      const rows = classify(parsed, d.transactions, d.rules, d.categories);
       counts = countStatuses(rows);
       const now = new Date().toISOString();
       const added = rows
@@ -79,7 +78,7 @@ export default function importRouter(store) {
       const settings = saveAs
         ? { ...d.settings, importMappings: { ...d.settings.importMappings, [saveAs]: mapping } }
         : d.settings;
-      return { transactions: [...d.transactions, ...added], rules: d.rules, settings };
+      return { transactions: [...d.transactions, ...added], rules: d.rules, categories: d.categories, settings };
     });
     res.json({ imported: counts.new, duplicates: counts.duplicate, errors: counts.error });
   });

@@ -9,18 +9,19 @@ function ruleMatches(rule, description) {
   return needle !== '' && normalizeDescription(description).includes(needle);
 }
 
-export function matchRule(description, rules) {
-  const rule = rules.find((r) => ruleMatches(r, description));
+function fitsType(rule, type, categories) {
+  const category = categories.find((c) => c.id === rule.categoryId);
+  return Boolean(category) && (category.type === 'any' || category.type === type);
+}
+
+/** First rule that matches the description AND whose category accepts this transaction type. */
+export function matchRule(description, rules, type, categories) {
+  const rule = rules.find((r) => fitsType(r, type, categories) && ruleMatches(r, description));
   return rule ? rule.categoryId : null;
 }
 
 export function findRuleMatches(rule, transactions, categories) {
-  const category = categories.find((c) => c.id === rule.categoryId);
-  if (!category) return [];
   return transactions.filter(
-    (t) =>
-      t.categoryId === UNCATEGORIZED &&
-      (category.type === 'any' || t.type === category.type) &&
-      ruleMatches(rule, t.description),
+    (t) => t.categoryId === UNCATEGORIZED && fitsType(rule, t.type, categories) && ruleMatches(rule, t.description),
   );
 }

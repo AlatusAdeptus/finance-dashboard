@@ -61,7 +61,8 @@ export function createStore(dataDir) {
 
   async function read(name) {
     const file = fileFor(name);
-    const text = await fs.readFile(path.join(dataDir, file), 'utf8');
+    // Windows editors may save UTF-8 with a BOM; JSON.parse rejects it, so drop it.
+    const text = (await fs.readFile(path.join(dataDir, file), 'utf8')).replace(/^﻿/, '');
     try {
       return JSON.parse(text);
     } catch (err) {

@@ -73,6 +73,15 @@ test('broken data file returns 500 naming it', async () => {
   assert.equal(await fs.readFile(file, 'utf8'), '{oops');
 });
 
+test('requests with a foreign Host header are refused', async () => {
+  const { app } = await makeApp();
+  await request(app).get('/api/transactions?month=2026-12').set('Host', 'evil.example:3000').expect(403);
+  await request(app).get('/').set('Host', 'evil.example').expect(403);
+  await request(app).get('/api/transactions?month=2026-12').set('Host', 'localhost:3000').expect(200);
+  await request(app).get('/api/transactions?month=2026-12').set('Host', '127.0.0.1:3000').expect(200);
+  await request(app).get('/api/transactions?month=2026-12').set('Host', '[::1]:3000').expect(200);
+});
+
 test('unknown API route gives JSON 404', async () => {
   const { app } = await makeApp();
   const r = await request(app).get('/api/nope').expect(404);

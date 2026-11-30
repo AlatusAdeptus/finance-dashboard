@@ -10,11 +10,17 @@ import settingsRouter from './routes/settings.js';
 import importRouter from './routes/import.js';
 import dashboardRouter from './routes/dashboard.js';
 
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export function createApp({ store }) {
   const app = express();
   app.disable('x-powered-by');
+  // Only answer requests addressed to this machine, so a web page using DNS rebinding can't read the data.
+  app.use((req, res, next) => {
+    if (LOCAL_HOSTS.has(req.hostname)) return next();
+    res.status(403).json({ error: 'This app only answers requests to localhost' });
+  });
   app.use(express.json({ limit: '10mb' }));
 
   app.use('/api/transactions', transactionsRouter(store));

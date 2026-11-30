@@ -82,6 +82,13 @@ test('multi-file update writes every named file', async () => {
   assert.deepEqual(await store.read('rules'), [{ id: 'r' }]);
 });
 
+test('read accepts a file saved with a UTF-8 BOM', async () => {
+  const dir = await tempDir();
+  await ensureDataFiles(dir);
+  await fs.writeFile(path.join(dir, 'rules.json'), '﻿[{"id":"r"}]');
+  assert.deepEqual(await createStore(dir).read('rules'), [{ id: 'r' }]);
+});
+
 test('checkAll throws the first broken file', async () => {
   const dir = await tempDir();
   await ensureDataFiles(dir);

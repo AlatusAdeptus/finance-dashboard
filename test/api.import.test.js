@@ -33,6 +33,16 @@ test('parse applies rules and defaults to uncategorized', async () => {
   assert.deepEqual(r.body.counts, { new: 3, duplicate: 0, error: 1 });
 });
 
+test('import never puts an expense into an income category', async () => {
+  const { app, store } = await makeApp();
+  await request(app).post('/api/rules').send({ contains: 'paypal', categoryId: 'salary' }).expect(201);
+  const text = 'Date,Description,Amount\n2026-12-01,PAYPAL *SHOP,-20.00\n2026-12-02,PAYPAL TRANSFER IN,50.00';
+  await request(app).post('/api/import/commit').send({ csvText: text, mapping }).expect(200);
+  const txs = await store.read('transactions');
+  assert.equal(txs.find((t) => t.type === 'expense').categoryId, 'uncategorized');
+  assert.equal(txs.find((t) => t.type === 'income').categoryId, 'salary');
+});
+
 test('commit then recommit imports nothing new', async () => {
   const { app, store } = await makeApp();
   const first = await request(app).post('/api/import/commit').send({ csvText: csv, mapping }).expect(200);
