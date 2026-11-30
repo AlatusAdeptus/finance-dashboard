@@ -1,0 +1,37 @@
+import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { DataFileError } from './store/jsonStore.js';
+import transactionsRouter from './routes/transactions.js';
+import categoriesRouter from './routes/categories.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+export function createApp({ store }) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(express.json({ limit: '10mb' }));
+
+  app.use('/api/transactions', transactionsRouter(store));
+  app.use('/api/categories', categoriesRouter(store));
+  app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
+  app.use('/vendor/chart.js', express.static(path.join(root, 'node_modules', 'chart.js', 'dist')));
+  app.use(express.static(path.join(root, 'public')));
+
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    if (err instanceof DataFileError) {
+      return res.status(500).json({
+        error: `${err.message}. Fix the file by hand; the app will not write to it until it parses.`,
+      });
+    }
+    if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Request body is not valid JSON' });
+    if (err.type === 'entity.too.large') return res.status(413).json({ error: 'Request is too large' });
+    if (err.status && err.status < 500) return res.status(err.status).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: 'Unexpected error' });
+  });
+
+  return app;
+}
